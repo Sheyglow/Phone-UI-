@@ -17,3 +17,6 @@ node_modules/
 spot/build/*-picture.mp4
 final/no_vo/*_16bit_48k.wav
 final/picture.mp4
+vex-diaries/*/build/
+vex-diaries/*/stills/
+vex-diaries/*/output/
