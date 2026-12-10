@@ -15,7 +15,16 @@ from render import (font, paste_sprite, stamp, ellipse_draw, sms_bubbles, monito
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H, FPS = 1080, 1920, 30
 BASE = os.path.join(HERE, "build", "base.mp4")
-DUR = 56.57
+DUR = 60.0                  # exactly one minute; output length (voiceover gets a 1.2 s pause after "gone in ten days")
+EXH_IN, EXH_OUT = 7.62, 10.60  # the data-exhausted shot is held ~3 s
+HOLD = 1.2                    # everything after the shot plays 1.2 s later than in the voiceover
+
+
+def vo_time(t):
+    """Output time -> voiceover time (None while the exhausted shot holds)."""
+    if t < EXH_IN: return t
+    if t < EXH_OUT: return None
+    return t - HOLD
 XMAS = (60, 210, 110)
 
 
@@ -111,7 +120,7 @@ def s_exhausted(c, t):
     """Its own full-screen shot: the 'data bundle exhausted' message."""
     c.alpha_composite(exhausted_bg())
     p = prog(t, 7.62, 0.25)
-    push = 1.0 + 0.06 * prog(t, 7.62, 1.78)
+    push = 1.0 + 0.06 * prog(t, 7.62, 2.98)
     dx, dy = shake(t, [7.62], 20)
     paste_sprite(c, exhausted_card(), W / 2 + dx, 860 + dy, (0.75 + 0.25 * back_out(p)) * push, 1.0, -1.5)
     stamp(c, "GONE IN 10 DAYS", W / 2, 1420, 104, RED, t, 8.36, rot=-6)
@@ -306,19 +315,20 @@ def s_reflect(c, t):
                     [("AND", 51.32, WHT), ("REFLECT", 51.44, WHT), ("ON", 51.92, WHT), ("MY", 52.08, WHT), ("LIFE.", 52.36, YEL)]],
                 1450, 92, t, path=F_BLACK, pop=0.25)
     else:
-        p = ease_out(prog(t, 53.3, 0.5))
-        paste_sprite(c, cap_sprite("VEX DIARIES", 140, YEL), W / 2, 1180, 0.9 + 0.1 * p, p)
-        paste_sprite(c, cap_sprite("EPISODE 01 · WHO STOLE MY DATA?", 44, WHT, F_XB), W / 2, 1300, 1, ease_out(prog(t, 53.7, 0.4)))
-        q = ease_out(prog(t, 54.1, 0.5))
-        paste_sprite(c, cap_sprite("SheyG Studio", 88, WHT), W / 2, 1450, 1, q)
-        paste_sprite(c, cap_sprite("Has your data ever vanished like this? Comment below", 34, GRY, F_BOLD, 4), W / 2, 1560, 1,
-                     ease_out(prog(t, 54.6, 0.4)))
+        grow = 1.0 + 0.04 * prog(t, 53.3, 5.5)  # slow push while the card holds
+        p = ease_out(prog(t, 53.3, 0.6))
+        paste_sprite(c, cap_sprite("VEX DIARIES", 140, YEL), W / 2, 1180, (0.9 + 0.1 * p) * grow, p)
+        paste_sprite(c, cap_sprite("EPISODE 01 · WHO STOLE MY DATA?", 44, WHT, F_XB), W / 2, 1300, grow, ease_out(prog(t, 54.1, 0.5)))
+        q = ease_out(prog(t, 55.0, 0.6))
+        paste_sprite(c, cap_sprite("SheyG Studio", 88, WHT), W / 2, 1450, grow, q)
+        paste_sprite(c, cap_sprite("Has your data ever vanished like this? Comment below", 34, GRY, F_BOLD, 4), W / 2, 1560, grow,
+                     ease_out(prog(t, 56.0, 0.5)))
 
 
-SCENES = [(0.0, 1.74, s_hook), (1.74, 7.62, s_ledger), (7.62, 9.40, s_exhausted), (9.40, 15.24, s_sms), (15.24, 23.80, s_wey),
+SCENES = [(0.0, 1.74, s_hook), (1.74, 7.62, s_ledger), (9.40, 15.24, s_sms), (15.24, 23.80, s_wey),
           (23.80, 26.40, s_detective), (26.40, 30.80, s_monitor), (30.80, 37.96, s_team),
           (37.96, 41.90, s_blink), (41.90, 44.60, s_tap), (44.60, 48.68, s_comp), (48.68, 99, s_reflect)]
-CUTS = [3.01, 7.62, 9.40, 15.90, 23.80, 26.40, 30.80, 32.32, 38.08, 41.90, 44.60, 47.12, 48.68]
+CUTS = [3.01, 9.40, 15.90, 23.80, 26.40, 30.80, 32.32, 38.08, 41.90, 44.60, 47.12, 48.68]
 HITS = [12.547, 22.24, 22.853, 28.37, 46.16]
 
 # bottom gradient so captions read on bright frames
@@ -331,8 +341,15 @@ def init():
 
 
 def overlay(i):
-    t = i / FPS
+    to = i / FPS
     c = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    t = vo_time(to)
+    if t is None:  # held exhausted shot, timed in output seconds
+        s_exhausted(c, to)
+        pill(c, "VEX DIARIES · EP 01", 230, 110, 28, WHT, bg=(12, 10, 18, 160), path=F_MONO)
+        dx, dy = shake(to, [EXH_IN], 16, 0.3)
+        flash = max(0, 1 - (to - EXH_IN) / 0.1) if to - EXH_IN < 0.1 else 0
+        return np.asarray(c).tobytes(), dx, dy, flash, 0.0
     for a, b, fn in SCENES:
         if a <= t < b:
             fn(c, t); break
@@ -374,8 +391,8 @@ def main():
     if len(sys.argv) > 2 and sys.argv[1] == "--still":
         os.makedirs(os.path.join(HERE, "stills_v2"), exist_ok=True)
         for s in sys.argv[2:]:
-            ts = float(s); i = int(round(ts * FPS))
-            png = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(ts), "-i", BASE, "-frames:v", "1",
+            ts = float(s); i = int(round(ts * FPS)); tb = vo_time(ts) or 7.0
+            png = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(tb), "-i", BASE, "-frames:v", "1",
                                   "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True).stdout
             import io
             base = np.asarray(Image.open(io.BytesIO(png)).convert("RGB"))
@@ -386,10 +403,15 @@ def main():
     out = os.path.join(HERE, "build", "picture_v2.mp4")
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
                            "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
-    frames = read_frames()
+    frames = read_frames(); cur = -1; base = None
     with Pool(4, initializer=init) as pool:
         for k, (ov, dx, dy, fl, dim) in enumerate(pool.imap(overlay, range(n), chunksize=6)):
-            base = next(frames)
+            tv = vo_time(k / FPS)
+            want = int(round(tv * FPS)) if tv is not None else cur  # hidden during the hold
+            while cur < want or base is None:
+                nxt = next(frames, None)
+                if nxt is None: break
+                base = nxt; cur += 1
             ff.stdin.write(composite(base, ov, dx, dy, fl, dim, k / FPS).tobytes())
             if k % 200 == 0: print("frame", k, "/", n, flush=True)
     ff.stdin.close(); ff.wait()

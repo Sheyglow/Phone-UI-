@@ -1,12 +1,13 @@
 """Synthesised SFX + low drone bed for Vex Diaries Ep 01, then mixed with the voiceover."""
 import numpy as np, subprocess, wave, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-SR = 48000; DUR = 56.57
+SR = 48000; DUR = 60.0
 N = int(SR * DUR)
 rng = np.random.default_rng(3)
 fx = np.zeros(N); bed = np.zeros(N)
 
 def add(buf, t, sig, gain):
+    if t >= 9.34: t += 1.2  # pause inserted in the voiceover after "gone in ten days"
     i = int(t * SR); j = min(N, i + len(sig)); buf[i:j] += sig[:j - i] * gain
 
 def env(n, a=0.003, d=0.1):

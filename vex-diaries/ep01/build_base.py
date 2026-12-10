@@ -26,6 +26,8 @@ if __name__ == "__main__":
         args += ["-i", C(n)]
         f = (f"[{i}:v]fps=30,trim=start={ss}:duration={d},setpts=PTS-STARTPTS,"
              f"scale=1080:1920:flags=lanczos,setsar=1,eq=saturation=1.12:contrast=1.04,unsharp=5:5:0.6")
+        if i == len(SEGS) - 1:  # hold her last frame under the end card so the video runs a full minute
+            f += ",tpad=stop_mode=clone:stop_duration=2.3"
         if blur:
             f += ",gblur=sigma=28,eq=brightness=-0.12:saturation=1.3"
         fc.append(f + f"[v{i}]")
