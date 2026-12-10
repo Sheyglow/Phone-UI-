@@ -90,11 +90,12 @@ LEDGER = [(2.84, "112GB", "BOUGHT · LAST WEEK MONDAY", WHT),
           (6.40, "97GB", "FOR ME", YEL)]
 
 def s_ledger(c, t):
-    a = ease_out(prog(t, 1.76, 0.25))
+    a = ease_out(prog(t, 1.76, 0.25)) * (1 - ease_out(prog(t, 7.62, 0.2)))
     x0, x1, y0 = 90, W - 90, 1010
-    card(c, (x0, y0, x1, y0 + 470), a)
+    if a > 0:
+        card(c, (x0, y0, x1, y0 + 470), a)
     for i, (ta, big, small, col) in enumerate(LEDGER):
-        p = prog(t, ta, 0.22)
+        p = prog(t, ta, 0.22) * a
         if p <= 0:
             continue
         y = y0 + 80 + i * 135
@@ -104,7 +105,44 @@ def s_ledger(c, t):
         paste_sprite(c, lab, x1 - 40 - lab.width / 2, y, 1.0, ease_out(p * 1.6))
         if i == 1:
             ImageDraw.Draw(c).line((x0 + 50, y + 66, x1 - 50, y + 66), fill=(255, 255, 255, int(70 * p)), width=3)
-    stamp(c, "GONE IN 10 DAYS", W / 2, y0 + 560, 96, RED, t, 7.76, rot=-6)
+
+
+def s_exhausted(c, t):
+    """Its own full-screen shot: the 'data bundle exhausted' message."""
+    c.alpha_composite(exhausted_bg())
+    p = prog(t, 7.62, 0.25)
+    push = 1.0 + 0.06 * prog(t, 7.62, 1.78)
+    dx, dy = shake(t, [7.62], 20)
+    paste_sprite(c, exhausted_card(), W / 2 + dx, 860 + dy, (0.75 + 0.25 * back_out(p)) * push, 1.0, -1.5)
+    stamp(c, "GONE IN 10 DAYS", W / 2, 1420, 104, RED, t, 8.36, rot=-6)
+
+
+@lru_cache(None)
+def exhausted_bg():
+    im = Image.open(os.path.join(HERE, "assets", "exhausted.png")).convert("RGB")
+    k = H / im.height
+    im = im.resize((int(im.width * k), H), Image.BICUBIC)
+    x = (im.width - W) // 2
+    im = im.crop((x, 0, x + W, H)).filter(ImageFilter.GaussianBlur(40))
+    im = Image.eval(im, lambda v: int(v * 0.55))
+    return im.convert("RGBA")
+
+
+@lru_cache(None)
+def exhausted_card():
+    im = Image.open(os.path.join(HERE, "assets", "exhausted.png")).convert("RGB")
+    w = 940
+    im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 80, 2))
+    b = 10
+    out = Image.new("RGBA", (im.width + b * 2, im.height + b * 2), (0, 0, 0, 0))
+    m = Image.new("L", out.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, out.width - 1, out.height - 1), radius=40, fill=255)
+    frame = Image.new("RGBA", out.size, YEL + (255,))
+    out.paste(frame, (0, 0), m)
+    m2 = Image.new("L", im.size, 0)
+    ImageDraw.Draw(m2).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=32, fill=255)
+    out.paste(im, (b, b), m2)
+    return out
 
 
 GB = [11.65, 7.49, 11.99, 8.83, 15.22, 10.69, 11.88]
@@ -277,10 +315,10 @@ def s_reflect(c, t):
                      ease_out(prog(t, 54.6, 0.4)))
 
 
-SCENES = [(0.0, 1.74, s_hook), (1.74, 9.40, s_ledger), (9.40, 15.24, s_sms), (15.24, 23.80, s_wey),
+SCENES = [(0.0, 1.74, s_hook), (1.74, 7.62, s_ledger), (7.62, 9.40, s_exhausted), (9.40, 15.24, s_sms), (15.24, 23.80, s_wey),
           (23.80, 26.40, s_detective), (26.40, 30.80, s_monitor), (30.80, 37.96, s_team),
           (37.96, 41.90, s_blink), (41.90, 44.60, s_tap), (44.60, 48.68, s_comp), (48.68, 99, s_reflect)]
-CUTS = [3.01, 9.40, 15.90, 23.80, 26.40, 30.80, 32.32, 38.08, 41.90, 44.60, 47.12, 48.68]
+CUTS = [3.01, 7.62, 9.40, 15.90, 23.80, 26.40, 30.80, 32.32, 38.08, 41.90, 44.60, 47.12, 48.68]
 HITS = [12.547, 22.24, 22.853, 28.37, 46.16]
 
 # bottom gradient so captions read on bright frames

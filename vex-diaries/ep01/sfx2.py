@@ -43,13 +43,14 @@ def beep():
     n = int(0.08 * SR); t = np.arange(n) / SR
     return np.sin(2 * np.pi * 1320 * t) * env(n, 0.004, 0.03)
 
-cuts = [3.01, 9.40, 15.90, 23.80, 26.40, 30.80, 32.32, 38.08, 41.90, 44.60, 47.12, 48.68, 53.2]
+cuts = [3.01, 7.62, 9.40, 15.90, 23.80, 26.40, 30.80, 32.32, 38.08, 41.90, 44.60, 47.12, 48.68, 53.2]
 for c in cuts: add(fx, c - 0.12, whoosh(), 0.10)
 for b in [9.44, 10.40, 11.12, 11.92, 13.68, 14.40, 2.84, 5.36, 6.40]: add(fx, b, pop(), 0.35)
 for h in [12.547, 22.24, 22.853, 28.37, 46.16]: add(fx, h, thud(), 0.55)
-for s in [7.76, 28.45, 47.2]: add(fx, s + 0.1, thud(), 0.45)
+for s in [8.36, 28.45, 47.2]: add(fx, s + 0.1, thud(), 0.45)
 pass
 for k in [35.72, 35.92, 36.16, 36.40]: add(fx, k, beep(), 0.08)
+add(fx, 7.62, beep(), 0.30); add(fx, 7.74, beep(), 0.22)  # message ding
 for k in np.arange(41.95, 44.5, 0.27): add(fx, k, drip(), 0.12)
 
 # drone bed: low pad with slow movement, ducks into the reflect ending, silent on end card tail
