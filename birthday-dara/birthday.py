@@ -1,4 +1,4 @@
-"""Happy Birthday, Daddy Dara: "A Man Worth Celebrating"  (SheyG Studio)
+"""Happy Birthday, Uncle Biodun (Daddy Dara): "A Man Worth Celebrating"  (SheyG Studio)
 
 Cuts the five Google Flow clips in the order and ranges the user kept in their CapCut cut
 (assets/user_capcut_cut.mp4), lays the ElevenLabs message over them line by line, adds
@@ -35,12 +35,12 @@ END_HOLD = 4.5                       # last frame held under the end card
 DUR = round(sum(s[2] for s in SEGS) + END_HOLD, 2)
 
 # ---- voice pieces, cut in the pauses: (vo_start, vo_end, out_start) ----
-PIECES = [(0.00, 1.98, 3.00),    # Happy birthday, Uncle!            -> balloons appear, he turns to us
-          (1.98, 10.98, 5.20),   # To the man ... never runs out.    -> laughing, hand on heart
-          (10.98, 15.00, 14.50), # Some people ... You make it easy. -> waving
-          (15.00, 20.22, 19.25), # May this new year ... praying for.-> confetti, arms up
-          (20.22, 22.50, 24.60), # A man worth celebrating.          -> hands together
-          (22.50, 28.40, 27.20)] # From all your nieces and nephews... We love you, Daddy Dara! -> cake + family
+PIECES = [(0.00, 2.40, 0.30),    # Happy birthday, Uncle Biodun.     -> opening, he looks away
+          (20.38, 22.60, 2.75),  # A man worth celebrating.          -> balloons appear, he turns to us
+          (2.40, 11.34, 5.40),   # To the man ... never runs out.    -> laughing, hand on heart
+          (11.34, 15.32, 14.60), # Some people ... You make it easy. -> waving
+          (15.32, 20.38, 19.20), # May this new year ... praying for.-> confetti, arms up
+          (22.60, 28.70, 27.00)] # From all your nieces and nephews... We love you, Daddy Dara! -> cake + family
 
 def out_t(v):
     for a, b, o in PIECES:
@@ -52,31 +52,32 @@ def L(*ws):  # one caption line: (word, voice_time, colour)
     return [(w, out_t(t), c) for w, t, c in ws]
 
 G, Wh = GOLD, WHT
-_C = [  # (lines, size)   word times are take-2 voice timings
-    ([L(("HAPPY", 0.08, Wh), ("BIRTHDAY,", 0.56, Wh)), L(("UNCLE!", 1.12, G))], 130),
-    ([L(("TO", 2.208, Wh), ("THE", 2.32, Wh), ("MAN", 2.48, Wh), ("WHO", 2.8, Wh), ("ALWAYS", 3.2, Wh)),
-      L(("SHOWS", 3.6, Wh), ("UP", 3.84, Wh), ("FOR", 4.0, Wh), ("THIS", 4.16, Wh), ("FAMILY…", 4.32, G))], 84),
-    ([L(("WITH", 5.12, Wh), ("WISDOM", 5.44, G)), L(("WHEN", 5.92, Wh), ("WE'RE", 6.04, Wh), ("LOST,", 6.44, Wh))], 96),
-    ([L(("LAUGHTER", 7.04, G)), L(("WHEN", 7.6, Wh), ("WE'RE", 7.72, Wh), ("DOWN,", 8.08, Wh))], 96),
-    ([L(("AND", 8.68, Wh), ("LOVE", 8.88, G), ("THAT", 9.2, Wh)), L(("NEVER", 9.6, Wh), ("RUNS", 9.92, Wh), ("OUT.", 10.24, Wh))], 96),
-    ([L(("SOME", 11.08, Wh), ("PEOPLE", 11.28, Wh), ("ARE", 11.6, Wh)), L(("EASY", 11.76, Wh), ("TO", 12.08, Wh), ("CELEBRATE.", 12.28, G))], 92),
-    ([L(("YOU", 13.2, Wh), ("MAKE", 13.76, Wh)), L(("IT", 13.92, Wh), ("EASY.", 14.16, G))], 120),
-    ([L(("MAY", 15.04, Wh), ("THIS", 15.2, Wh), ("NEW", 15.44, Wh), ("YEAR", 15.6, Wh), ("BRING", 15.84, Wh), ("YOU", 16.08, Wh)),
-      L(("GOOD", 16.32, G), ("HEALTH,", 16.48, G), ("JOY,", 17.28, G))], 82),
-    ([L(("AND", 17.84, Wh), ("EVERY", 18.08, Wh), ("GOOD", 18.4, Wh), ("THING", 18.64, Wh)),
-      L(("YOU'VE", 18.84, Wh), ("BEEN", 19.04, Wh), ("PRAYING", 19.16, G), ("FOR.", 19.52, G))], 84),
-    ([L(("A", 20.28, Wh), ("MAN", 20.6, Wh), ("WORTH", 20.88, Wh)), L(("CELEBRATING.", 21.2, G))], 104),
-    ([L(("FROM", 22.514, Wh), ("ALL", 22.64, Wh), ("YOUR", 22.88, Wh)), L(("NIECES", 23.04, G), ("&", 23.4, G), ("NEPHEWS…", 23.52, G))], 100),
-    ([L(("HAPPY", 24.56, Wh), ("BIRTHDAY,", 24.88, Wh)), L(("UNCLE!", 25.44, G))], 130),
-    ([L(("WE", 26.36, Wh), ("LOVE", 26.64, G), ("YOU,", 26.96, Wh)), L(("DADDY", 27.12, G), ("DARA!", 27.44, G))], 120),
+_C = [  # (lines, size)   word times are the voice's own timings
+    ([L(("HAPPY", 0.08, Wh), ("BIRTHDAY,", 0.64, Wh)), L(("UNCLE", 1.12, G), ("BIODUN!", 1.44, G))], 124),
+    ([L(("A", 20.44, Wh), ("MAN", 20.76, Wh), ("WORTH", 21.04, Wh)), L(("CELEBRATING.", 21.36, G))], 112),
+    ([L(("TO", 2.608, Wh), ("THE", 2.72, Wh), ("MAN", 2.92, Wh), ("WHO", 3.12, Wh), ("ALWAYS", 3.6, Wh)),
+      L(("SHOWS", 4.04, Wh), ("UP", 4.24, Wh), ("FOR", 4.4, Wh), ("THIS", 4.56, Wh), ("FAMILY…", 4.72, G))], 84),
+    ([L(("WITH", 5.6, Wh), ("WISDOM", 5.84, G)), L(("WHEN", 6.32, Wh), ("WE'RE", 6.48, Wh), ("LOST,", 6.84, Wh))], 96),
+    ([L(("LAUGHTER", 7.44, G)), L(("WHEN", 7.92, Wh), ("WE'RE", 8.08, Wh), ("DOWN,", 8.4, Wh))], 96),
+    ([L(("AND", 8.96, Wh), ("LOVE", 9.2, G), ("THAT", 9.52, Wh)), L(("NEVER", 9.92, Wh), ("RUNS", 10.24, Wh), ("OUT.", 10.56, Wh))], 96),
+    ([L(("SOME", 11.4, Wh), ("PEOPLE", 11.64, Wh), ("ARE", 11.84, Wh)), L(("EASY", 12.16, Wh), ("TO", 12.4, Wh), ("CELEBRATE.", 12.6, G))], 92),
+    ([L(("YOU", 13.52, Wh), ("MAKE", 14.08, Wh)), L(("IT", 14.24, Wh), ("EASY.", 14.48, G))], 120),
+    ([L(("MAY", 15.36, Wh), ("THIS", 15.52, Wh), ("NEW", 15.76, Wh), ("YEAR", 15.92, Wh), ("BRING", 16.16, Wh), ("YOU", 16.4, Wh)),
+      L(("GOOD", 16.68, G), ("HEALTH,", 17.0, G), ("JOY,", 17.52, G))], 82),
+    ([L(("AND", 18.0, Wh), ("EVERY", 18.24, Wh), ("GOOD", 18.64, Wh), ("THING", 18.8, Wh)),
+      L(("YOU'VE", 19.0, Wh), ("BEEN", 19.2, Wh), ("PRAYING", 19.32, G), ("FOR.", 19.68, G))], 84),
+    ([L(("FROM", 22.674, Wh), ("ALL", 22.8, Wh), ("YOUR", 23.04, Wh)), L(("NIECES", 23.2, G), ("&", 23.56, G), ("NEPHEWS…", 23.68, G))], 100),
+    ([L(("HAPPY", 24.76, Wh), ("BIRTHDAY,", 25.04, Wh)), L(("UNCLE", 25.52, G), ("BIODUN!", 25.84, G))], 124),
+    ([L(("WE", 26.84, Wh), ("LOVE", 27.04, G), ("YOU,", 27.36, Wh)), L(("DADDY", 27.52, G), ("DARA!", 27.84, G))], 120),
 ]
 END_T = sum(s[2] for s in SEGS) + 0.25           # end card starts (just after "We love you, Daddy Dara!")
 CHUNKS = []
 for k, (lines, size) in enumerate(_C):
     a = lines[0][0][1] - 0.08
-    b = _C[k + 1][0][0][0][1] - 0.08 if k + 1 < len(_C) else END_T
+    nxt = _C[k + 1][0][0][0][1] - 0.08 if k + 1 < len(_C) else END_T
+    b = min(nxt, lines[-1][-1][1] + 1.6)     # clear the screen in long music-only gaps
     CHUNKS.append((a, b, lines, size))
-BURSTS = [3.0, 19.0, out_t(24.56), END_T + 0.4]  # confetti bursts
+BURSTS = [out_t(21.36), 19.0, out_t(24.76), END_T + 0.4]  # confetti bursts
 CUTS = [round(sum(s[2] for s in SEGS[:k + 1]), 2) for k in range(len(SEGS) - 1)]
 
 
@@ -138,12 +139,7 @@ def overlay(i):
     t = i / FPS
     c = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     dim = 0.0
-    if t < 3.0:  # opening title while he looks away
-        p = ease_out(prog(t, 0.2, 0.5)); q = 1 - ease_out(prog(t, 2.7, 0.3))
-        paste_sprite(c, cap_sprite("HAPPY BIRTHDAY", 56, GOLD, F_XB), W / 2, 1180, 1, p * q)
-        paste_sprite(c, cap_sprite("A MAN WORTH", 112, WHT), W / 2, 1320, 0.92 + 0.08 * p, ease_out(prog(t, 0.5, 0.4)) * q)
-        paste_sprite(c, cap_sprite("CELEBRATING", 124, GOLD), W / 2, 1450, 0.92 + 0.08 * p, ease_out(prog(t, 0.9, 0.4)) * q)
-    elif t < END_T:
+    if t < END_T:
         for a, b, lines, size in CHUNKS:
             if a - 0.05 <= t < b:
                 caption(c, lines, 1460 if t < CUTS[-1] else 1270, size, t)
@@ -151,11 +147,12 @@ def overlay(i):
     else:  # end card
         dim = 0.5 * ease_out(prog(t, END_T, 0.6))
         grow = 1 + 0.03 * prog(t, END_T, DUR - END_T)
-        paste_sprite(c, cap_sprite("HAPPY BIRTHDAY, UNCLE", 62, GOLD, F_XB), W / 2, 1000, grow, ease_out(prog(t, END_T + 0.1, 0.5)))
-        paste_sprite(c, cap_sprite("DADDY DARA", 150, WHT), W / 2, 1140, grow * (0.9 + 0.1 * ease_out(prog(t, END_T + 0.4, 0.5))),
+        paste_sprite(c, cap_sprite("HAPPY BIRTHDAY", 62, GOLD, F_XB), W / 2, 985, grow, ease_out(prog(t, END_T + 0.1, 0.5)))
+        paste_sprite(c, cap_sprite("UNCLE BIODUN", 128, WHT), W / 2, 1115, grow * (0.9 + 0.1 * ease_out(prog(t, END_T + 0.4, 0.5))),
                      ease_out(prog(t, END_T + 0.4, 0.5)))
-        paste_sprite(c, cap_sprite("A man worth celebrating", 64, GOLD, F_ITAL), W / 2, 1275, grow, ease_out(prog(t, END_T + 1.0, 0.5)))
-        paste_sprite(c, cap_sprite("We love you! From your nieces & nephews", 40, WHT, F_BOLD, 4), W / 2, 1390, grow, ease_out(prog(t, END_T + 1.6, 0.5)))
+        paste_sprite(c, cap_sprite("A man worth celebrating", 64, GOLD, F_ITAL), W / 2, 1240, grow, ease_out(prog(t, END_T + 1.0, 0.5)))
+        paste_sprite(c, cap_sprite("We love you, Daddy Dara!", 50, WHT, F_XB, 5), W / 2, 1340, grow, ease_out(prog(t, END_T + 1.5, 0.5)))
+        paste_sprite(c, cap_sprite("From your nieces & nephews", 38, WHT, F_BOLD, 4), W / 2, 1405, grow, ease_out(prog(t, END_T + 1.8, 0.5)))
         q = ease_out(prog(t, END_T + 2.0, 0.6))
         paste_sprite(c, logo_s(120), W / 2, 1560, 1, q * 0.95)
         paste_sprite(c, logo_word(300), W / 2, 1650, 1, q * 0.95)
