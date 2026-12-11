@@ -317,11 +317,12 @@ def s_reflect(c, t):
     else:
         grow = 1.0 + 0.04 * prog(t, 53.3, 5.5)  # slow push while the card holds
         p = ease_out(prog(t, 53.3, 0.6))
-        paste_sprite(c, cap_sprite("VEX DIARIES", 140, YEL), W / 2, 1180, (0.9 + 0.1 * p) * grow, p)
-        paste_sprite(c, cap_sprite("EPISODE 01 · WHO STOLE MY DATA?", 44, WHT, F_XB), W / 2, 1300, grow, ease_out(prog(t, 54.1, 0.5)))
+        paste_sprite(c, cap_sprite("VEX DIARIES", 140, YEL), W / 2, 1040, (0.9 + 0.1 * p) * grow, p)
+        paste_sprite(c, cap_sprite("EPISODE 01 · WHO STOLE MY DATA?", 44, WHT, F_XB), W / 2, 1150, grow, ease_out(prog(t, 54.1, 0.5)))
         q = ease_out(prog(t, 55.0, 0.6))
-        paste_sprite(c, cap_sprite("SheyG Studio", 88, WHT), W / 2, 1450, grow, q)
-        paste_sprite(c, cap_sprite("Has your data ever vanished like this? Comment below", 34, GRY, F_BOLD, 4), W / 2, 1560, grow,
+        paste_sprite(c, logo_s(230), W / 2, 1360, grow * (0.85 + 0.15 * q), q)
+        paste_sprite(c, logo_word(560), W / 2, 1530, grow, q)
+        paste_sprite(c, cap_sprite("Has your data ever vanished like this? Comment below", 34, GRY, F_BOLD, 4), W / 2, 1610, grow,
                      ease_out(prog(t, 56.0, 0.5)))
 
 
@@ -340,12 +341,51 @@ def init():
     GRAD = (1 - 0.42 * np.clip((y - 0.55) / 0.45, 0, 1)).astype(np.float32)
 
 
+# ---------- SheyG Studio watermark ----------
+def _shadowed(im, blur=10, k=0.75):
+    pad = blur * 3
+    out = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0))
+    sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    a = im.getchannel("A").point(lambda v: min(255, int(v * 1.6 * k)))
+    sh.paste(Image.new("RGBA", im.size, (0, 0, 0, 255)), (pad, pad), a)
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+    out.alpha_composite(im, (pad, pad))
+    return out
+
+@lru_cache(None)
+def logo_s(h):
+    im = Image.open(os.path.join(HERE, "assets", "sheyg_s.png")).convert("RGBA")
+    return _shadowed(im.resize((int(im.width * h / im.height), h), Image.LANCZOS), max(4, h // 18))
+
+@lru_cache(None)
+def logo_word(w):
+    im = Image.open(os.path.join(HERE, "assets", "sheyg_wordmark.png")).convert("RGBA")
+    return _shadowed(im.resize((w, int(im.height * w / im.width)), Image.LANCZOS), 5)
+
+@lru_cache(None)
+def wm_block():
+    s, t = logo_s(104), logo_word(280)
+    b = Image.new("RGBA", (s.width + t.width - 30, s.height), (0, 0, 0, 0))
+    b.alpha_composite(s, (0, 0)); b.alpha_composite(t, (s.width - 30, (s.height - t.height) // 2))
+    return b
+
+# moves corner every 10 s so it can't be cropped or blurred out in one place
+WM_POS = [(W - 240, 225), (240, 700), (240, 225), (240, 700), (W - 240, 225), (240, 700)]
+
+def watermark(c, to, opacity=0.72):
+    k = int(to // 10); local = to - k * 10
+    fade = clamp(local / 0.4) * clamp((10 - local) / 0.4) if to > 0.5 else 1.0
+    x, y = WM_POS[k % len(WM_POS)]
+    paste_sprite(c, wm_block(), x, y, 1.0, opacity * fade)
+
+
 def overlay(i):
     to = i / FPS
     c = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     t = vo_time(to)
     if t is None:  # held exhausted shot, timed in output seconds
         s_exhausted(c, to)
+        watermark(c, to)
         pill(c, "VEX DIARIES · EP 01", 230, 110, 28, WHT, bg=(12, 10, 18, 160), path=F_MONO)
         dx, dy = shake(to, [EXH_IN], 16, 0.3)
         flash = max(0, 1 - (to - EXH_IN) / 0.1) if to - EXH_IN < 0.1 else 0
@@ -353,6 +393,8 @@ def overlay(i):
     for a, b, fn in SCENES:
         if a <= t < b:
             fn(c, t); break
+    if t < 53.2:
+        watermark(c, to)
     if 1.74 <= t < 53.2:
         pill(c, "VEX DIARIES · EP 01", 230, 110, 28, WHT, bg=(12, 10, 18, 160), path=F_MONO)
     dx, dy = shake(t, HITS, 16, 0.3)
