@@ -75,6 +75,14 @@ def pill(c, text, cx, cy, size, fg, bg=(12, 10, 18, 215), path=F_XB, alpha=1.0, 
     paste_sprite(c, im, cx, cy, 1.0, alpha)
 
 
+TAG = "SHEYG SCOOP · VEX DIARIES EP 01"
+
+
+def series_tag(c):
+    f = font(F_MONO, 26); l, _, r, _ = f.getbbox(TAG)
+    pill(c, TAG, 46 + (r - l + 56) / 2, 110, 26, WHT, bg=(12, 10, 18, 160), path=F_MONO)
+
+
 def card(c, box, alpha=1.0, fill=(14, 12, 20), a=225, outline=(255, 255, 255, 40)):
     d = ImageDraw.Draw(c)
     d.rounded_rectangle(box, radius=34, fill=fill + (int(a * alpha),), outline=outline[:3] + (int(outline[3] * alpha),), width=3)
@@ -317,12 +325,14 @@ def s_reflect(c, t):
     else:
         grow = 1.0 + 0.04 * prog(t, 53.3, 5.5)  # slow push while the card holds
         p = ease_out(prog(t, 53.3, 0.6))
-        paste_sprite(c, cap_sprite("VEX DIARIES", 140, YEL), W / 2, 1040, (0.9 + 0.1 * p) * grow, p)
-        paste_sprite(c, cap_sprite("EPISODE 01 · WHO STOLE MY DATA?", 44, WHT, F_XB), W / 2, 1150, grow, ease_out(prog(t, 54.1, 0.5)))
+        paste_sprite(c, cap_sprite("SHEYG SCOOP", 128, WHT), W / 2, 930, (0.9 + 0.1 * p) * grow, p)
+        r = ease_out(prog(t, 53.8, 0.5))
+        pill(c, "VEX DIARIES · EP 01", W / 2, 1060, 50, (20, 16, 10), bg=YEL + (255,), path=F_BLACK, alpha=r)
+        paste_sprite(c, cap_sprite("WHO STOLE MY DATA?", 50, WHT, F_XB), W / 2, 1160, grow, ease_out(prog(t, 54.3, 0.5)))
         q = ease_out(prog(t, 55.0, 0.6))
-        paste_sprite(c, logo_s(230), W / 2, 1360, grow * (0.85 + 0.15 * q), q)
-        paste_sprite(c, logo_word(560), W / 2, 1530, grow, q)
-        paste_sprite(c, cap_sprite("Has your data ever vanished like this? Comment below", 34, GRY, F_BOLD, 4), W / 2, 1610, grow,
+        paste_sprite(c, logo_s(200), W / 2, 1370, grow * (0.85 + 0.15 * q), q)
+        paste_sprite(c, logo_word(500), W / 2, 1520, grow, q)
+        paste_sprite(c, cap_sprite("Has your data ever vanished like this? Comment below", 34, GRY, F_BOLD, 4), W / 2, 1600, grow,
                      ease_out(prog(t, 56.0, 0.5)))
 
 
@@ -386,7 +396,7 @@ def overlay(i):
     if t is None:  # held exhausted shot, timed in output seconds
         s_exhausted(c, to)
         watermark(c, to)
-        pill(c, "VEX DIARIES · EP 01", 230, 110, 28, WHT, bg=(12, 10, 18, 160), path=F_MONO)
+        series_tag(c)
         dx, dy = shake(to, [EXH_IN], 16, 0.3)
         flash = max(0, 1 - (to - EXH_IN) / 0.1) if to - EXH_IN < 0.1 else 0
         return np.asarray(c).tobytes(), dx, dy, flash, 0.0
@@ -396,7 +406,7 @@ def overlay(i):
     if t < 53.2:
         watermark(c, to)
     if 1.74 <= t < 53.2:
-        pill(c, "VEX DIARIES · EP 01", 230, 110, 28, WHT, bg=(12, 10, 18, 160), path=F_MONO)
+        series_tag(c)
     dx, dy = shake(t, HITS, 16, 0.3)
     flash = max([1 - (t - ct) / 0.1 for ct in CUTS if 0 <= t - ct < 0.1] + [0])
     dim = 0.0
