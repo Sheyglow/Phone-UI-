@@ -53,7 +53,7 @@ def badge(c, text, y, size=64, rot=-4, bg=(226, 36, 36), fg=(255, 255, 255)):
 def cover_a():  # angry, fire background
     c = shade(frame(0.7))
     series(c)
-    badge(c, "97GB GONE IN 10 DAYS", 440, 64, -4)
+    badge(c, "112GB FINISHED IN 10 DAYS", 440, 58, -4)
     title(c, 1390)
     c.convert("RGB").save(os.path.join(HERE, "output", "cover_A_fire.jpg"), quality=93)
 
@@ -62,7 +62,7 @@ def cover_b():  # detective with magnifying glass
     c = shade(frame(24.0))
     series(c)
     title(c, 1390)
-    badge(c, "97GB VANISHED", 440, 70, 4)
+    badge(c, "112GB GONE IN 10 DAYS", 440, 62, 4)
     c.convert("RGB").save(os.path.join(HERE, "output", "cover_B_detective.jpg"), quality=93)
 
 
